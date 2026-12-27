@@ -21,7 +21,7 @@ for e in events:
     for i in e.get("who", []):
         known[i].add(year(e["day"]))
 BANNED = r"—|–|\bdelve|tapestry|testament to|pivotal|serves as|Moreover|Furthermore|in conclusion|important to note|let that sink|nestled|bustling|whisper of|echoes of|[Ss]omething shifted|couldn't help but|a mix of|\[|\]|Vukas\b|Vukčević"
-OLD = {(256, 1760), (355, 1766), (481, 1760)}  # years from long before somebody's life that are meant
+OLD = {(256, 1760), (355, 1766), (481, 1760), (683, 1766), (711, 1726), (742, 1956)}  # years from long before somebody's life that are meant
 faults, lives, words = [], {}, 0
 for f in sorted(glob.glob(f"{HERE}/lives/*.txt")):
     for block in re.split(r"^@", open(f).read(), flags=re.M)[1:]:
