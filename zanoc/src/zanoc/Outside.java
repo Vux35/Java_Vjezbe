@@ -65,7 +65,10 @@ final class Outside {
             int go = v.today + r.between(1, Math.max(4, (w.to - w.from) / 3));
             v.at(go, () -> {
                 if (!p.here()) return;
+                Household h = p.home;
                 Event left = v.leave(p, "the war", false, Kind.CALLED_UP, war);
+                // Whatever was in his care is in somebody else's from that evening.
+                v.keepsakes.onLeaving(p, left, h);
                 fate(w, p, left);
             });
         }
@@ -474,6 +477,9 @@ final class Outside {
         List<String> pool = sex == Person.Sex.F ? Names.LATE_WOMEN : Names.LATE_MEN;
         Person p = v.add(r.pick(pool), sex, clan, born, g);
         p.origin = root.departure.where;
+        // Until they turn up, they are somebody else's neighbour.
+        p.away = p.origin;
+        p.goneForGood = true;
         p.craft = r.pick("programmer", "translator", "sound engineer", "geologist", "nurse", "bookbinder");
         p.marks.add(Person.Mark.LITERATE);
         if (!grandchild) {
@@ -515,6 +521,8 @@ final class Outside {
         Event back = v.log(Kind.RETURNED, List.of(p, s), heard).where(p.origin).what("grandchild").weight(9).house(house);
         p.arrival = back;
         s.arrival = back;
+        p.away = null;
+        p.goneForGood = false;
         v.set("return", back);
         Household n = v.household(p.clan);
         n.origin = back;
@@ -524,7 +532,9 @@ final class Outside {
         s.unions.add(u);
         p.union = u;
         s.union = u;
-        v.at(Cal.of(2022, 3, 3) + r.below(200), () -> v.set("cable", v.log(Kind.CABLE, List.of(p), back)));
+        v.at(Cal.of(2022, 3, 3) + r.below(200), () -> {
+            if (p.here()) v.set("cable", v.log(Kind.CABLE, List.of(p), back));
+        });
         v.lullaby.twoVersionsMeet(p.man() ? s : p, heard);
         Person mother = p.man() ? s : p, father = p.man() ? p : s;
         mother.lastChildDay = Cal.LAST;

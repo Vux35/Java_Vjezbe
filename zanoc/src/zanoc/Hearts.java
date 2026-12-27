@@ -120,6 +120,9 @@ final class Hearts {
     private void cool() {
         if (++coolFrom % 13 != 0) return;
         v.ties.values().removeIf(t -> {
+            // Two people who are both under the ground, or gone, keep whatever they had.
+            if (t.settled) return false;
+            t.settled = (t.a.dead() || t.a.goneForGood) && (t.b.dead() || t.b.goneForGood) && (t.friends || t.inLove || t.kum);
             t.flame *= t.refused ? 0.985 : 0.93;
             boolean drop = t.a.dead() && t.b.dead() || Math.abs(t.warmth) < 1.5 && t.flame < 1 && !t.friends && !t.inLove && !t.kum;
             if (drop) {

@@ -469,8 +469,8 @@ final class Commons {
         }
         if (host == null) return;
         Household hosts = host;
-        for (Person p : new ArrayList<>(alive)) v.enter(p, hosts);
         Person a = hosts.head(v.today), b = alive.get(0);
+        for (Person p : new ArrayList<>(alive)) v.enter(p, hosts);
         if (a != null) {
             Event help = v.log(Kind.HELP, List.of(a, b), why).house(hosts.house).what("roof");
             v.tie(a, b).warmth += 25;

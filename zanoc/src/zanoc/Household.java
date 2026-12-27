@@ -20,7 +20,7 @@ final class Household {
     int mourning = -100000;
     int lastSale = -100000;
     /** Open quarrels, by the other house. */
-    final java.util.Map<Household, Feud> feuds = new java.util.HashMap<>();
+    final java.util.Map<Household, Feud> feuds = new java.util.LinkedHashMap<>();
 
     Household(int id, String clan) {
         this.id = id;

@@ -175,11 +175,18 @@ final class Telling {
             case HELP:
                 if (e.what.equals("roof")) return A + " took in " + B + " and everyone who was left.";
                 return say(e, A + " carried a sack of flour to " + B + " after dark, so that it would not have to be mentioned.",
-                        A + " lent grain to " + B + " and did not say when it was due.", A + " sent a child over to " + B + " with bread, and the child was told to say it was too much for them anyway.");
+                        A + " lent grain to " + B + " and did not say when it was due.",
+                        A + " sent a child over to " + B + " with bread, and the child was told to say it was too much for them anyway.",
+                        A + " asked " + B + " to come and help with the threshing, in February, and paid in flour.",
+                        "There was a sack at the door of " + B + " one morning. The tracks in the snow led to the house of " + A + " and nobody followed them.",
+                        A + " told " + B + " that the mice would get it if somebody did not take it.",
+                        A + " had " + B + " and the whole house over to eat, four Sundays running, and each time called it a name day.",
+                        A + " sold " + B + " a measure of grain for a price that made both of them look at the floor.",
+                        A + " sent over a cheese to " + B + " and asked for an opinion on it.");
             case DOOR_CLOSED:
                 return B + " came to " + A + " to borrow grain. " + first(a) + " said there was none. There was.";
             case HOUSE_BUILT:
-                return A + " built a house" + (e.what.equals("dark") ? " where the winter sun does not reach." : e.house != null && e.house.dark == null ? " high enough to keep the sun all winter." : ".");
+                return built(e, A, a);
             case SPLIT:
                 return switch (e.what) {
                     case "quarrel" -> A + " could no longer eat at the same table as " + B + " and moved out.";
@@ -190,11 +197,16 @@ final class Telling {
                 return "The house of " + (a == null ? "nobody in particular" : A) + " burned down" + (e.what.equals("lightning") ? " after lightning struck the roof." : ".");
             case HOUSE_EMPTY:
                 return a == null ? "The house was left empty." : say(e, "With " + A + " gone the house was empty.", A + " was the last to live in that house. Somebody went in and put out the fire.",
-                        "After " + A + " nobody lit the hearth there again.", "The house of " + A + " was locked, and the key was hung where everyone knew.");
+                        "After " + A + " nobody lit the hearth there again.", "The house of " + A + " was locked, and the key was hung where everyone knew.",
+                        "Nobody was left in the house of " + A + ". The neighbours took the hens.", "The door of " + A + " was tied shut with wire, against the goats.",
+                        "The house of " + A + " stood empty. For a while people still walked round it as if somebody were asleep inside.",
+                        "The last thing " + A + " had put on the stove was still there when they came in.");
             case ROOF_FELL:
-                return say(e, "The roof of the empty house came down in the night.", "Snow took the roof of the empty house. It was heard across the village.", "The roof fell in. There had been nobody to climb up and mend it.");
+                return say(e, "The roof of the empty house came down in the night.", "Snow took the roof of the empty house. It was heard across the village.", "The roof fell in. There had been nobody to climb up and mend it.",
+                        "The ridge beam of the empty house gave way. By spring there were nettles in the kitchen.", "One corner of the roof went first, and then there was no reason for the rest to stay up.");
             case HOUSE_REOPENED:
-                return A + " opened the old house again and swept out the leaves.";
+                return say(e, A + " opened the old house again and swept out the leaves.", A + " moved into the empty house and spent the first week on the roof.",
+                        "There was smoke again from a chimney that had been cold for years. " + A + " had moved in.", A + " took the wire off the door of the old house. Something had been nesting in the oven.");
             case HOUSE_MOVED:
                 return A;
             case CHURCH_BUILT:
@@ -248,7 +260,8 @@ final class Telling {
             case HAIL:
                 return "Hail took the barley a week before it was due to be cut.";
             case FLOOD:
-                return "The snow went all at once and the stream came up into the lower meadow.";
+                return say(e, "The snow went all at once and the stream came up into the lower meadow.", "Three days of warm rain on old snow. In the morning the lower meadow was a lake with fence posts in it.",
+                        "The river came out of its bed at night. It could be heard moving stones.");
             case AVALANCHE:
                 return e.house == null ? "An avalanche came down. It hit nobody's house." : "An avalanche came down in the night onto a house.";
             case LIGHTNING:
@@ -279,7 +292,7 @@ final class Telling {
             case VACCINE:
                 return a == null ? "The children were vaccinated against smallpox." : A + " lined up the children and scratched every arm with a needle. That was the end of smallpox here.";
             case WAR:
-                return "There was a war.";
+                return say(e, "There was a war.", "A war began, somewhere below.", "There was a war. The news of it took a week to walk up here.");
             case CALLED_UP:
                 return A + " was called up.";
             case CAME_HOME:
@@ -381,6 +394,24 @@ final class Telling {
         }
     }
 
+    private static String built(Event e, String A, Person a) {
+        House h = e.house;
+        if (h == null) return A + " built a house.";
+        if (h.dark == null) return say(e, A + " built a house high enough to keep the sun all winter.", A + " built a house up where the sun does not leave. It was a long way to carry water, and " + he(a) + " said it was worth it.");
+        int days = h.dark[1] - h.dark[0];
+        if (days < 12) return A + " built a house that loses the sun for only " + number(days) + " days of the year. " + cap(he(a)) + " had counted.";
+        if (e.year() < 1728) return say(e, A + " built a house. It was meant to last until spring.", A + " put up four walls and a roof, for the time being.", A + " built a house, a small one, since they were leaving.");
+        return say(e, A + " built a house. The winter sun misses it for " + number(days) + " days.", A + " built a house and lived in it before the roof was finished.",
+                A + " built a house, and everyone came to carry stones and give advice.", A + " built a house. The sun leaves it on " + shortDay(h.dark[0]) + " and comes back on " + shortDay(h.dark[1]) + ".");
+    }
+
+    /** The date a given number of days from the solstice. */
+    private static String shortDay(int fromSolstice) {
+        int d = Cal.of(2001, 12, 21) + fromSolstice;
+        String[] m = {"", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+        return Cal.dom(d) + " " + m[Cal.month(d)];
+    }
+
     private static String settledBy(double cm) {
         long n = Math.round(Math.abs(cm));
         if (n == 0) return "It turned out to be standing exactly where it had been put in 1726.";
@@ -435,7 +466,7 @@ final class Telling {
     private static String birth(Event e, Person a, Person m) {
         int d = e.day;
         if (e.weight >= 10 && e.year() == 1726) return "The same night, between the cart and the cow, " + first(m) + " gave birth. They called the child " + first(a) + ", a name that asks its owner to stay.";
-        if (e.weight >= 10) return full(a, d) + " was born. It was the first birth in Zanoć in " + quietYears(e) + ".";
+        if (e.amount > 3) return full(a, d) + " was born. It was the first birth in Zanoć in " + quietYears(e) + ".";
         Person f = a.father;
         int n = 0;
         for (Person s : m.children) {
@@ -486,6 +517,7 @@ final class Telling {
     private static String marriage(Event e, Person a, Person b) {
         int d = e.day - 1;
         String A = full(a, d), B = full(b, d);
+        if (e.what.equals("vow")) return B + " had sworn before witnesses never to marry, and now she married " + A + ". The roof did not fall in, which surprised several people.";
         if (e.what.equals("domazet")) return A + " married " + B + " and moved into her house, which had no sons.";
         if (e.what.equals("from outside"))
             return say(e, A + " brought " + B + " home from " + e.where + ".", B + " came from " + e.where + " to marry " + A + ".", A + " married " + B + ", from " + e.where + ". They had seen each other once.");
@@ -538,12 +570,25 @@ final class Telling {
     private static String reconciled(Event e, String A, String B) {
         return switch (e.what) {
             case "the priest" -> "The priest sat " + A + " and " + B + " at one table and locked the door.";
-            case "a handshake" -> A + " and " + B + " shook hands. Neither said sorry, and both noticed.";
+            case "a handshake" -> say(e, A + " and " + B + " shook hands. Neither said sorry, and both noticed.", A + " said good morning to " + B + ", for the first time in years, and " + B + " said it back.");
             case "nobody remembered" -> A + " and " + B + " found that neither could say any longer what it had been about.";
             case "a shared bottle" -> A + " and " + B + " made it up over a bottle.";
             case "a returned ram" -> "A ram appeared in the pen of " + B + " one morning. " + A + " said nothing, and " + B + " said thank you.";
-            case "a funeral" -> A + " and " + B + " found themselves carrying the same coffin, and let the rest go.";
-            default -> "After that, " + A + " and " + B + " could not very well go on not speaking.";
+            case "a funeral" -> say(e, A + " and " + B + " found themselves carrying the same coffin, and let the rest go.",
+                    "At the graveside " + A + " handed " + B + " the shovel. That was all, and it was enough.",
+                    "After the funeral " + A + " and " + B + " walked home by the same path and did not notice until they were there.");
+            case "a joke" -> A + " said something at the mill and " + B + " laughed before remembering not to.";
+            case "the children" -> "The children of the two houses had never stopped playing together, and in the end " + A + " and " + B + " felt foolish.";
+            case "tiredness" -> A + " and " + B + " got tired of taking the long way round.";
+            case "a tool" -> A + " returned a saw that " + B + " had lent out before the quarrel. It had been sharpened.";
+            case "the snow" -> "Snow had closed both doors. " + A + " and " + B + " each dug a path outwards, and the two paths met.";
+            case "a calving" -> A + " had a cow in trouble in the night and there was only one pair of hands in the village that knew what to do, and they belonged to " + B + ".";
+            case "the rain" -> "It started to rain on the hay of " + B + ". " + A + " came over the wall with a rake.";
+            case "the hay" -> A + " and " + B + " reached the end of their rows at the same moment, with one tree to sit under.";
+            case "the spring" -> A + " and " + B + " met at the spring, and one held the other's bucket.";
+            case "the still" -> "There was only one still. " + A + " and " + B + " sat up with it all night, and by morning neither could find the quarrel.";
+            default -> say(e, "After that, " + A + " and " + B + " could not very well go on not speaking.", "It is hard to go on hating a house you owe something to. " + A + " and " + B + " gave it up.",
+                    A + " came to say thank you, which is difficult to do without speaking, and that was the end of the quarrel with " + B + ".");
         };
     }
 

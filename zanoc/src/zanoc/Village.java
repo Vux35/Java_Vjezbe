@@ -228,7 +228,14 @@ final class Village {
 
     void enter(Person p, Household h) {
         if (p.home == h && h.members.contains(p)) return;
-        if (p.home != null) p.home.members.remove(p);
+        Household old = p.home;
+        if (old != null) {
+            old.members.remove(p);
+            // Whoever carries the last coat out leaves an empty house behind.
+            boolean anyone = false;
+            for (Person q : old.members) if (q.here()) anyone = true;
+            if (!anyone) in(1, () -> hearths.checkEmpty(old, p.memory.isEmpty() ? null : p.memory.get(p.memory.size() - 1), p));
+        }
         p.home = h;
         h.members.add(p);
         p.away = null;
@@ -271,7 +278,7 @@ final class Village {
             if (h != null) families.afterDeath(p, e, h, wasHead);
         }
         lullaby.onDeath(p, e);
-        if (h != null && here) hearths.checkEmpty(h, e);
+        if (h != null) hearths.checkEmpty(h, e);
         return e;
     }
 

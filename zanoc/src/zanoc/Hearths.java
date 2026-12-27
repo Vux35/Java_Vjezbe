@@ -111,7 +111,7 @@ final class Hearths {
         }
         Event e = v.log(Kind.HOUSE_REOPENED, List.of(who.get(0)), why, house.emptied);
         e.house(house);
-        for (Person p : who) if (!p.dead()) v.enter(p, n);
+        for (Person p : who) if (!p.dead() && p.away == null) v.enter(p, n);
         if (from != null) {
             v.quarrels.inherit(from, n);
             checkEmpty(from, why);
@@ -119,13 +119,16 @@ final class Hearths {
     }
 
     void checkEmpty(Household h, Event because) {
+        checkEmpty(h, because, because == null ? null : because.who(0));
+    }
+
+    void checkEmpty(Household h, Event because, Person last) {
         if (h.house == null || h.house.household != h) return;
         for (Person p : h.members) if (p.here() || p.away != null && !p.missing) return;
         House house = h.house;
         if (house.state == House.State.EMPTY || house.state.ordinal() > House.State.EMPTY.ordinal()) return;
         house.become(House.State.EMPTY, v.today);
         house.emptySince = v.today;
-        Person last = because == null ? null : because.who(0);
         Event e = v.log(Kind.HOUSE_EMPTY, last == null ? List.of() : List.of(last), because);
         e.house(house);
         house.emptied = e;

@@ -396,8 +396,17 @@ final class Terrain {
      * 21 December, or null where it never hides.
      */
     int[] darkSeason(double x, double y) {
+        long key = Math.round(x * 8) << 20 | Math.round(y * 8);
+        int[] known = shade.computeIfAbsent(key, k -> measureDarkSeason(x, y));
+        return known.length == 0 ? null : known.clone();
+    }
+
+    /** The answer for a spot never changes, and it takes a while to work out. */
+    private final java.util.Map<Long, int[]> shade = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private int[] measureDarkSeason(double x, double y) {
         int solstice = Cal.of(1800, 12, 21);
-        if (sunMinutes(x, y, solstice) > 0) return null;
+        if (sunMinutes(x, y, solstice) > 0) return new int[0];
         int gone = 0, back = 0;
         while (gone > -80 && sunMinutes(x, y, solstice + gone) == 0) gone--;
         while (back < 80 && sunMinutes(x, y, solstice + back) == 0) back++;

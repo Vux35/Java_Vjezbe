@@ -138,25 +138,26 @@ final class Founding {
         stone.thing(boundary);
         v.keepsakes.placeStone(homes.get(0), homes.get(2));
 
-        v.today = Cal.of(1726, 5, 15);
-        Event barley = v.set("barley", v.log(Kind.BARLEY, List.of(andja, ilija, radule), stana.birth, cow));
-        v.today = Cal.of(1726, 5, 24);
-        Event cart = v.set("cart", v.log(Kind.CART_BROKEN, List.of(ilija, jela, stana), stana.birth, barley));
-        Thing cradle = v.addThing("cradle", "the cradle");
-        cart.thing(cradle);
-        cradle.give(jela, v.today);
+        v.today = Cal.FIRST;
+        v.at(Cal.of(1726, 5, 15), () -> v.set("barley", v.log(Kind.BARLEY, List.of(andja, ilija, radule), stana.birth, cow)));
+        v.at(Cal.of(1726, 5, 24), () -> {
+            Event cart = v.set("cart", v.log(Kind.CART_BROKEN, List.of(ilija, jela, stana), stana.birth, v.since("barley")));
+            Thing cradle = v.addThing("cradle", "the cradle");
+            cart.thing(cradle);
+            cradle.give(jela, v.today);
+        });
 
         for (int i = 0; i < 4; i++) {
-            v.today = Cal.of(1726, 6, 20) + i * 17;
+            int n = i;
             Household h = homes.get(i);
-            Event built = v.log(Kind.HOUSE_BUILT, groups.get(i).subList(0, 1), i == 3 ? cow : barley, i == 0 ? stana.birth : cart);
-            built.house(h.house).weight(7);
-            h.house.origin = built;
-            h.house.become(House.State.LIVED, v.today);
             v.hearths.shade(h.house);
+            v.at(Cal.of(1726, 6, 20) + i * 17, () -> {
+                Event built = v.log(Kind.HOUSE_BUILT, groups.get(n).subList(0, 1), n == 3 ? cow : v.since("barley"), n == 0 ? stana.birth : v.since("cart"));
+                built.house(h.house).weight(7);
+                h.house.origin = built;
+                h.house.become(House.State.LIVED, v.today);
+            });
         }
-        v.today = Cal.of(1726, 9, 8);
-        v.today = Cal.FIRST;
 
         int[] dark = v.sites.dark;
         int solstice = Cal.of(1726, 12, 21);

@@ -36,6 +36,7 @@ final class Event {
     }
 
     Event where(String s) {
+        if (s == null) throw new IllegalArgumentException(kind + " " + who + " happened nowhere");
         where = s;
         return this;
     }

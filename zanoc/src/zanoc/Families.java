@@ -112,7 +112,7 @@ final class Families {
         Person husband = w.unions.isEmpty() ? null : w.unions.get(w.unions.size() - 1).other(w);
         Person sire = w.expectingBy == null ? husband : w.expectingBy;
         Person.Sex sex = given != null ? Person.Sex.F : r.chance(0.512) ? Person.Sex.M : Person.Sex.F;
-        String clan = husband != null ? w.surname : w.home.clan;
+        String clan = husband == null ? w.home.clan : w.surname.startsWith("of ") ? husband.clan : w.surname;
         Genome g = Genome.child(w.genome, sire.genome, r);
         String name = given != null ? given : nameFor(sex, w, husband);
         Person c = v.add(name, sex, clan, v.today, g);
@@ -128,6 +128,9 @@ final class Families {
         c.godparent = kum;
         c.birth = v.log(Kind.BIRTH, List.of(c, w), because);
         c.birth.house(w.home.house).what(sire == husband ? "" : "sire");
+        Event before = v.since("birth");
+        if (before != null && v.today - before.day > 3 * 365) c.birth.amount((v.today - before.day) / 365).weight(7);
+        v.set("birth", c.birth);
         if (kum != null && husband != null) peaceThrough(kum, c, w, husband);
         v.keepsakes.onBirth(c);
         if (v.has("song") && w.children.size() <= 1) v.lullaby.onFirstChild(w);
@@ -200,7 +203,7 @@ final class Families {
         t.warmth = Math.min(100, t.warmth + 12);
         Feud f = v.quarrels.between(kum.home, w.home);
         if (f != null && f.heat > 30) {
-            Event e = v.log(Kind.GODFATHER_PEACE, List.of(kum, husband, c), f.last(), c.birth);
+            Event e = v.log(Kind.GODFATHER_PEACE, List.of(kum, husband.here() ? husband : w, c), f.last(), c.birth);
             v.quarrels.end(f, e);
             t.warmth = Math.max(t.warmth, 35);
         }
@@ -216,6 +219,8 @@ final class Families {
             return;
         }
         if (!man.here() || !woman.here() || man.married() || woman.married()) return;
+        // She swore before witnesses. Most of them keep it, and nobody ever hears what it cost.
+        if (woman.is(Person.Mark.SWORN) && r.chance(0.7)) return;
         int year = v.year();
         Person hm = man.home.head(v.today), hw = woman.home.head(v.today);
         Feud f = v.quarrels.between(man.home, woman.home);
@@ -331,6 +336,7 @@ final class Families {
         man.union = u;
         woman.union = u;
         woman.surname = man.surname;
+        if (woman.marks.remove(Person.Mark.SWORN)) e.what("vow").weight(8);
     }
 
     private boolean heirless(Household h, Person daughter) {
@@ -611,7 +617,7 @@ final class Families {
             List<Person> leaving = new ArrayList<>();
             leaving.add(goes);
             Person wife = goes.union.other(goes);
-            leaving.add(wife);
+            if (wife.here()) leaving.add(wife);
             for (Person c : goes.children) if (c.home == h && !c.married() && c.here()) leaving.add(c);
             for (Person c : wife.children) if (c.home == h && !c.married() && c.here() && !leaving.contains(c)) leaving.add(c);
             House empty = v.hearths.familyHouse(goes);

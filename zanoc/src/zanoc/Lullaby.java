@@ -1,7 +1,6 @@
 package zanoc;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +15,7 @@ final class Lullaby {
     private final Rng r;
     private final Set<String> made = new HashSet<>();
     private final Set<String> gone = new HashSet<>();
-    private final Map<Song, Event> origins = new HashMap<>();
+    private final Map<Song, Event> origins = new java.util.LinkedHashMap<>();
     Song disc;
 
     Lullaby(Village v) {
@@ -165,7 +164,7 @@ final class Lullaby {
             if (gone.contains(verse)) continue;
             boolean known = false;
             for (Person q : v.people) {
-                if (q != p && !q.dead() && q.song != null && q.song.verses.contains(verse)) {
+                if (q != p && !q.dead() && !q.missing && q.song != null && q.song.verses.contains(verse)) {
                     known = true;
                     break;
                 }

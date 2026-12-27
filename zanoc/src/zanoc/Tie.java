@@ -7,7 +7,7 @@ final class Tie {
     double warmth;
     /** From 0 to 100. */
     double flame;
-    boolean friends, inLove, refused, kum;
+    boolean friends, inLove, refused, kum, settled;
     /** The last thing they were both at. */
     Event shared;
     /** What made them what they are now. */

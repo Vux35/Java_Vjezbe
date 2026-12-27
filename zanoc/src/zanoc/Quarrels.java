@@ -182,14 +182,19 @@ final class Quarrels {
 
     private void settle(Feud f, Person p, Person q) {
         Event because = null;
-        String how = r.pick("the priest", "a handshake", "nobody remembered", "a shared bottle", "a returned ram");
-        if (how.equals("the priest") && !v.has("priest")) how = "a handshake";
+        int m = Cal.month(v.today);
+        List<String> ways = new ArrayList<>(List.of("a handshake", "a shared bottle", "a returned ram", "a joke", "the children", "tiredness", "a tool"));
+        if (v.has("priest")) ways.add("the priest");
+        if (m >= 12 || m <= 3) ways.addAll(List.of("the snow", "the snow", "a calving"));
+        if (m >= 6 && m <= 9) ways.addAll(List.of("the rain", "the hay", "the spring"));
+        if (v.has("still")) ways.add("the still");
+        if (v.today - f.origin.day > 22 * 365) ways.addAll(List.of("nobody remembered", "nobody remembered", "nobody remembered"));
+        String how = r.pick(ways);
         Event shared = v.sharedBy(p, q);
-        if (shared != null && shared.kind == Kind.DEATH) {
+        if (shared != null && shared.kind == Kind.DEATH && v.today - shared.day < 200 && r.chance(0.45)) {
             how = "a funeral";
             because = shared;
         }
-        if (how.equals("nobody remembered") && v.today - f.origin.day < 22 * 365) how = "a shared bottle";
         Event e = v.log(Kind.RECONCILED, List.of(p, q), f.origin, because);
         e.what(how);
         Tie t = v.tie(p, q);

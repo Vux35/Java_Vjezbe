@@ -1,10 +1,12 @@
 package zanoc;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** How long people last, what goes round, and what goes wrong on ordinary days. */
 final class Health {
@@ -24,7 +26,9 @@ final class Health {
     private final class Outbreak {
         final Sickness what;
         final Event start;
-        final Map<Person, Case> cases = new HashMap<>();
+        final Map<Person, Case> cases = new LinkedHashMap<>();
+        /** Exposed like everyone else and never ill. There are always some, and nobody has ever found out why. */
+        final Set<Person> spared = new HashSet<>();
         int struck, dead;
 
         Outbreak(Sickness what, Event start) {
@@ -215,7 +219,11 @@ final class Health {
     }
 
     private void infect(Outbreak o, Person p, Event from) {
-        if (o.cases.containsKey(p) || p.immune.contains(o.what)) return;
+        if (o.cases.containsKey(p) || o.spared.contains(p) || p.immune.contains(o.what)) return;
+        if (o.struck > 0 && r.chance(0.36 + 0.05 * p.trait(Gene.VIGOUR))) {
+            o.spared.add(p);
+            return;
+        }
         Event caught = v.log(Kind.FELL_ILL, List.of(p), from).what(o.what.said);
         Case c = new Case(p, caught);
         double age = p.exactAge(v.today);
