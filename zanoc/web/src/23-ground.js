@@ -44,7 +44,7 @@ in vec3 vPlace;
 in vec3 vNormal;
 out vec4 color;
 ${AIR}
-uniform sampler2D uBrush, uWater, uPaint;
+uniform sampler2D uBrush, uWater, uTreeShade, uPaint;
 uniform float uSnow, uGreen, uGold, uTime, uWet;
 uniform vec3 uGrass, uStraw;
 void main() {
@@ -58,12 +58,17 @@ void main() {
   vec4 wide = texture(uBrush, lie / 190.0 + 0.37);
   float stroke = mix(fine.r, wide.r, smoothstep(140.0, 900.0, r)) - 0.5;
   float patch_ = texture(uBrush, at / 640.0).b - 0.5;
-  vec4 ground = texture(uWater, at / 2560.0);
-  // Grass, then dry grass, then what is underneath.
-  float dry = clamp(uGold + patch_ * 0.9 + stroke * 0.35, 0.0, 1.0);
-  vec3 c = mix(uGrass, uStraw, dry * 0.72);
-  c *= 1.0 + stroke * 0.42 + patch_ * 0.22;
-  c = mix(c, c * vec3(0.72, 0.82, 0.74), ground.g * 0.75);                 // under the trees
+  vec4 ground = vec4(texture(uWater, at / 2560.0).r, texture(uTreeShade, at / 2560.0).g, 0.0, 0.0);
+  // Grass, then dry grass, then what is underneath. No meadow is one colour.
+  float quilt = texture(uBrush, at / 255.0 + 0.21).b - 0.5;
+  float dry = clamp(uGold + patch_ * 1.1 + quilt * 0.8 + stroke * 0.5, 0.0, 1.0);
+  vec3 c = mix(uGrass, uStraw, dry * 0.75);
+  c = mix(c, c * vec3(0.66, 0.92, 0.86), clamp(patch_ * -1.6 + quilt * 0.9, 0.0, 0.75));
+  c = mix(c, c * vec3(1.18, 1.08, 0.78), clamp(quilt * 1.7 - 0.05, 0.0, 0.7));
+  c *= 1.0 + stroke * 0.62 + (fine.g - 0.5) * 0.3 * smoothstep(500.0, 60.0, r);
+  float bloom = step(0.80, fine.g + (quilt + 0.2) * 0.12) * uGreen * (1.0 - uGold) * smoothstep(420.0, 80.0, r);
+  c = mix(c, fract(quilt * 9.0) < 0.5 ? vec3(0.93, 0.90, 0.72) : vec3(0.90, 0.76, 0.30), bloom * 0.55);
+  c = mix(c, c * vec3(0.55, 0.70, 0.66), ground.g * 0.85);                 // under the trees
   float high = smoothstep(1420.0, 1620.0, vPlace.y + stroke * 90.0);
   c = mix(c, vec3(0.52, 0.55, 0.42) * (1.0 + stroke * 0.3), high * 0.6);
   float rock = smoothstep(0.215, 0.33, steep + stroke * 0.075 + high * 0.05);
@@ -82,7 +87,7 @@ void main() {
   c = mix(c, snow, white);
   float water = ground.r * (1.0 - smoothstep(0.75, 1.15, uSnow) * 0.8);
   float glint = texture(uBrush, vec2(at.x / 17.0 - uTime * 0.05, at.y / 6.0)).r;
-  vec3 stream_ = mix(uZenith * 0.75, uHorizon, 0.3 + 0.55 * glint);
+  vec3 stream_ = mix(uZenith * vec3(0.48, 0.62, 0.62), uHorizon * 0.95, smoothstep(0.35, 0.85, glint) * 0.62);
   float lit = sunAt(vPlace);
   float sun = max(dot(n, uSunDir), 0.0) * lit;
   sun = mix(sun, floor(sun * 5.0 + 0.5 + stroke * 0.7) / 5.0, 0.4);
@@ -102,7 +107,7 @@ in vec2 vAt;
 out vec4 color;
 uniform sampler2D uHeights;
 uniform vec3 uSunDir;
-float h(vec2 p) { return texelFetch(uHeights, ivec2(clamp(p / 5.0, vec2(0.0), vec2(511.0))), 0).r; }
+float h(vec2 p) { return textureLod(uHeights, p / 2560.0, 0.0).r; }
 void main() {
   vec2 p = (vAt * 0.5 + 0.5) * 2560.0;
   if (uSunDir.y < -0.01) { color = vec4(0.0); return; }
@@ -113,7 +118,7 @@ void main() {
     vec2 q = p + way * s;
     if (q.x < 0.0 || q.y < 0.0 || q.x > 2560.0 || q.y > 2560.0) break;
     float clear = from + rise * s - h(q);
-    open = min(open, clear / (0.6 + s * 0.012) + 0.5);
+    open = min(open, clear / (1.1 + s * 0.016) + 0.5);
     if (open <= 0.0) break;
     s += 5.0 + s * 0.035;
   }
@@ -196,7 +201,7 @@ function brushSheet(n = 512) {
   return c;
 }
 
-/** Red: running water. Green: shade under the trees, which changes slowly enough to be painted once in a while. */
+/** Where water runs, drawn once. */
 function waterSheet(size = 2048) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -204,12 +209,11 @@ function waterSheet(size = 2048) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, size, size);
   g.lineCap = g.lineJoin = 'round';
-  g.globalCompositeOperation = 'lighter';
+  g.strokeStyle = '#f00';
   for (const line of Land.lines) {
     for (let i = 1; i < line.length; i++) {
       const w = 1.1 + Math.pow(Math.max(0, line[i][2] - 160) / 50, 1.6) * 5.2;
-      g.strokeStyle = 'rgb(255,0,0)';
-      g.lineWidth = Math.max(1.1, w * k);
+      g.lineWidth = Math.max(0.5, w * k * Math.min(1, 0.25 + i / 60));
       g.beginPath();
       g.moveTo(line[i - 1][0] * k, line[i - 1][1] * k);
       g.lineTo(line[i][0] * k, line[i][1] * k);
@@ -219,21 +223,17 @@ function waterSheet(size = 2048) {
   return c;
 }
 
-function shadeUnderTrees(sheet, trees, year) {
-  const g = sheet.getContext('2d'), k = sheet.width / Land.SIZE;
-  if (!sheet.bare) {
-    sheet.bare = document.createElement('canvas');
-    sheet.bare.width = sheet.bare.height = sheet.width;
-    sheet.bare.getContext('2d').drawImage(sheet, 0, 0);
-  }
+/** The dark under the trees, painted again every few years. */
+function shadeSheet(c, trees, year) {
+  const g = c.getContext('2d'), k = c.width / Land.SIZE;
   g.globalCompositeOperation = 'source-over';
-  g.drawImage(sheet.bare, 0, 0);
-  g.globalCompositeOperation = 'lighter';
-  g.fillStyle = 'rgba(0,120,0,0.55)';
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = 'rgba(0,150,0,0.5)';
   for (const t of trees) {
     const size = treeSize(t, year);
     if (size < 0.2) continue;
-    const r = t.size * 0.36 * size * k;
+    const r = Math.max(0.5, t.size * 0.4 * size * k);
     g.fillRect(t.x * k - r, t.y * k - r, 2 * r, 2 * r);
   }
 }
@@ -427,10 +427,10 @@ function paintYard(c, day, look) {
     }
     g.restore();
     // Dry-stone walls outlast everybody.
-    g.globalAlpha = clamp((year - Day.year(p.house.built)) / 12) * 0.85;
-    g.strokeStyle = 'rgb(78,84,78)';
-    g.lineWidth = 1.5;
-    g.setLineDash([2.2, 1.1]);
+    g.globalAlpha = clamp((year - Day.year(p.house.built)) / 12) * 0.8;
+    g.strokeStyle = 'rgb(150,154,142)';
+    g.lineWidth = 0.95;
+    g.setLineDash([1.6, 0.8]);
     wobbly(g, p.w, p.l, p.seed);
     g.stroke();
     g.setLineDash([]);
@@ -442,7 +442,7 @@ function paintYard(c, day, look) {
     const use = clamp((day - j.from) / 2500, 0.25, 1), gone = day > j.to ? clamp(1 - (day - j.to) / 365 / 22) : 1;
     if (gone <= 0) continue;
     const road = j.road && year >= 1974;
-    g.globalAlpha = Math.min(1, use * gone * (road ? 0.95 : 0.34 * j.heavy));
+    g.globalAlpha = Math.min(1, use * gone * (road ? 0.95 : 0.5 * j.heavy));
     g.strokeStyle = road ? 'rgb(104,110,106)' : look.path;
     g.lineWidth = road ? 5 : 1.9 + 0.7 * j.heavy;
     g.beginPath();

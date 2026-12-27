@@ -6,3 +6,4 @@ build/
 .scratch/
 node_modules/
 __pycache__/
+zanoc/web/site/

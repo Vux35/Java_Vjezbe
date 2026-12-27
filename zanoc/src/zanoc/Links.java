@@ -287,7 +287,7 @@ final class Links {
             case LEFT:
                 return left(e, c, a);
             case RETURNED:
-                return c.kind == Kind.RECORDING_HEARD ? "There was a song " + him(a) + " could not get rid of.".replace("song him", "song he").replace("song her", "song she")
+                return c.kind == Kind.RECORDING_HEARD ? "There was a song " + he(a).toLowerCase() + " could not get rid of."
                         : he(a) + " had left" + ago + ". It was supposed to be for a year or two.";
             case NEWS_OF_DEATH:
                 return he(a) + " had gone away" + ago + ", which is why it was news.";
@@ -298,6 +298,7 @@ final class Links {
             case COLLECTOR:
                 return switch (c.kind) {
                     case LAMP_LIT, LAMP_PASSED -> "There was a light in a window. It was the only one that could be seen from the pass.";
+                    case SONG_SUNG -> "The song had been there since the first night.";
                     default -> "There was something there to be sung.";
                 };
             case RECORDING_HEARD:

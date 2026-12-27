@@ -89,11 +89,31 @@ const Land = {
         seen[k] = 1;
         k = down(k);
       }
-      if (line.length > 5) lines.push(soften(soften(line)));
+      if (line.length > 5) lines.push(soften(wander(line)));
     }
     return lines;
   },
 };
+
+/** Water does not run in the eight directions of a grid: average the corners away, then let it find its own way a little. */
+function wander(line) {
+  let l = line;
+  for (let round = 0; round < 3; round++) {
+    l = l.map((p, i) => {
+      const w = Math.min(5, i, l.length - 1 - i);
+      let x = 0, y = 0;
+      for (let k = -w; k <= w; k++) {
+        x += l[i + k][0];
+        y += l[i + k][1];
+      }
+      return [x / (2 * w + 1), y / (2 * w + 1), p[2]];
+    });
+  }
+  return l.map(([x, y, f], i) => {
+    const e = Math.min(1, i / 6, (l.length - 1 - i) / 6), k = 4.2 * e;
+    return [x + k * noise2(x / 21, y / 21, 61), y + k * noise2(x / 21, y / 21, 62), f];
+  });
+}
 
 /** Cuts the corners off a line. */
 function soften(line) {

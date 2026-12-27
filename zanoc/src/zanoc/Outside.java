@@ -410,6 +410,10 @@ final class Outside {
         Thing lamp = v.thing("lamp");
         Event led = lamp == null || lamp.lost ? null : lamp.last();
         Event e = v.log(Kind.COLLECTOR, List.of(singer), led, singer.song == null ? null : v.lullaby.eventOf(singer.song));
+        for (Event first : v.events) if (first.kind == Kind.SONG_SUNG) {
+            if (!e.because.contains(first)) e.because.add(first);
+            break;
+        }
         v.set("collector", e);
         Thing disc = v.addThing("disc", "the recording");
         e.thing(disc);
