@@ -32,3 +32,11 @@ Pieces, in the order they get built:
 
 - 04:46  Started. The repository is empty, so everything here is new.
 - 04:55  Settled on the village. Notes written, tools checked.
+
+**05:35.** The simulation is finished: 743 people can be born, quarrel, marry, move away, come back and die, and every one of those things knows what it happened because of. A checker looks for impossibilities (the dead quarrelling, children older than their mothers, bells ringing while buried) and has nothing left to complain about.
+
+**05:50.** First picture of the valley. The bare trees looked like umbrellas.
+
+**06:00.** The trees look like trees. Everybody has a face now, worked out from the faces of their parents.
+
+**06:15.** Nearly twelve thousand villages have been simulated and scored. I read the histories of the best ones and chose number 5172. The wordless verse made for a deaf girl in 1780 is still known there tonight. From now on nothing in the history can change. What remains is to write it down.

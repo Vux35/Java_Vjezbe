@@ -21,6 +21,8 @@ final class Event {
     int weight;
     /** Known to the record but not to the village. */
     boolean secret;
+    /** Which one of its sort it was, and how many there were in the end. Only the telling needs this. */
+    int nth, outOf = 1;
 
     Event(int id, int day, Kind kind, List<Person> who) {
         this.id = id;

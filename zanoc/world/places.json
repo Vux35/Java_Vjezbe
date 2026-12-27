@@ -1,0 +1,19 @@
+[
+{"id":0,"key":"cow","name":"Šarin Leg","x":1140.0,"y":1178.0,"from":123,"event":0},
+{"id":1,"key":"spring","name":"Šarino vrelo","x":1166.0,"y":1212.0,"from":124,"to":92510,"event":4},
+{"id":2,"key":"graves","name":"the graveyard","x":1256.0,"y":1482.0,"from":1023,"event":26},
+{"id":3,"key":"mill","name":"the mill","x":1225.0,"y":1184.0,"from":4972,"to":84266,"event":119},
+{"id":4,"key":"bridge","name":"the bridge","x":1259.0,"y":1175.0,"from":4978,"event":120},
+{"id":5,"key":"name","name":"Sofijin Strana","x":724.0,"y":1935.4,"from":10382,"event":240},
+{"id":6,"key":"church","name":"the church","x":1272.0,"y":1478.0,"from":11490,"event":292},
+{"id":7,"key":"name","name":"Savkin Skok","x":1638.7,"y":2078.4,"from":11870,"event":305},
+{"id":8,"key":"name","name":"Pavlin Krst","x":593.4,"y":1747.0,"from":49329,"event":1686},
+{"id":9,"key":"school","name":"the school","x":1500.0,"y":1598.0,"from":61248,"event":2332},
+{"id":10,"key":"name","name":"Golubov Skok","x":1485.1,"y":2012.3,"from":61609,"event":2358},
+{"id":11,"key":"name","name":"Krstov Gaz","x":771.0,"y":1084.3,"from":71648,"event":2982},
+{"id":12,"key":"name","name":"Lazarov Krst","x":570.6,"y":1575.8,"from":71986,"event":2996},
+{"id":13,"key":"name","name":"Stanin Gaz","x":1631.3,"y":1024.8,"from":75569,"event":3238},
+{"id":14,"key":"name","name":"Jelin Krst","x":453.9,"y":1516.1,"from":86244,"event":3903},
+{"id":15,"key":"spring","name":"the spring in the cellar","x":1086.0,"y":1101.0,"from":92515,"event":4138},
+{"id":16,"key":"name","name":"Tomislavov Krst","x":562.1,"y":1353.8,"from":105912,"event":4330}
+]

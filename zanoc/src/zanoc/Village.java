@@ -121,6 +121,7 @@ final class Village {
             census[300] = here().size();
             keepsakes.tonight();
         }
+        Telling.number(events);
         return this;
     }
 

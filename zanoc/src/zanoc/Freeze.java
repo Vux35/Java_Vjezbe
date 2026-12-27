@@ -174,7 +174,7 @@ final class Freeze {
             if (p.father != null) r.put("father", p.father.id);
             if (p.sire != null && p.sire != p.father) r.put("sire", p.sire.id);
             if (p.nick.contains(":")) r.put(p.nick.substring(0, p.nick.indexOf(':')), Long.parseLong(p.nick.substring(p.nick.indexOf(':') + 1)));
-            if (p.origin != null) r.put("from", p.origin);
+            if (p.origin != null) r.put("from", Cal.year(p.born) > 1960 ? p.origin.replace("the mines in ", "") : p.origin);
             r.put("craft", p.craft).raw("marks", texts(p.marks)).put("cause", p.cause);
             if (p.godparent != null) r.put("godparent", p.godparent.id);
             if (p.goneForGood) r.put("gone", p.away);

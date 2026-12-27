@@ -85,7 +85,7 @@ const Who = {
   surname(p, day) {
     if (p.sex === 'm' || !p.wed.length) return p.sex === 'm' ? p.clan : p.later || p.clan;
     let s = p.clan;
-    for (const [q, from] of p.wed) if (day > from && Z.people[q].sex === 'm') s = Z.people[q].clan;
+    for (const [q, from] of p.wed) if (day > from && Z.people[q].sex === 'm' && !Z.people[q].clan.startsWith('of ')) s = Z.people[q].clan;
     return s;
   },
   full(p, day = p.died === undefined ? TONIGHT : p.died) {
