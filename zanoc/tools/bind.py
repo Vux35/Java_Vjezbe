@@ -2,6 +2,7 @@
 """Binds lives/*.txt into world/lives.json, and complains about anything that does not agree with the record.
 
 A life starts with a line "@id". People are written Name#id or Name Surname#id.
+A paragraph that starts with "> " is a note in the margin by Iva, who typed the book.
 """
 import collections
 import glob
@@ -20,6 +21,7 @@ for e in events:
     for i in e.get("who", []):
         known[i].add(year(e["day"]))
 BANNED = r"—|–|\bdelve|tapestry|testament to|pivotal|serves as|Moreover|Furthermore|in conclusion|important to note|let that sink|nestled|bustling|whisper of|echoes of|[Ss]omething shifted|couldn't help but|a mix of|\[|\]|Vukas\b|Vukčević"
+OLD = {(256, 1760), (355, 1766)}  # years from long before somebody's life that are meant
 faults, lives, words = [], {}, 0
 for f in sorted(glob.glob(f"{HERE}/lives/*.txt")):
     for block in re.split(r"^@", open(f).read(), flags=re.M)[1:]:
@@ -55,7 +57,7 @@ for f in sorted(glob.glob(f"{HERE}/lives/*.txt")):
             p = people[key]
             a, b = year(p["born"]) - 60, 2026
             for y in map(int, re.findall(r"(?<![\d.])(1[6-9]\d\d|20\d\d)(?!\d)", text)):
-                if not a <= y <= b:
+                if not a <= y <= b and (key, y) not in OLD:
                     faults.append(f"@{key}: the year {y} is far from {p['name']}'s life")
             if f"|{key}]" in text:
                 faults.append(f"@{key}: links to itself")
