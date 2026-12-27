@@ -78,7 +78,7 @@ final class Quarrels {
         if (v.year() < 1965) pool.remove("parking");
         String what = r.pick(pool);
         Event cause = v.sharedBy(p, q);
-        if (cause != null && (cause.kind == Kind.MARRIAGE || cause.kind == Kind.DEATH)) what = cause.kind == Kind.MARRIAGE ? "wedding" : "funeral";
+        if (cause != null && v.today - cause.day < 60 && (cause.kind == Kind.MARRIAGE || cause.kind == Kind.DEATH)) what = cause.kind == Kind.MARRIAGE ? "wedding" : "funeral";
         else cause = what.equals("boundary") ? v.since("stone") : t.turned;
         Event e = v.log(Kind.QUARREL, List.of(p, q), cause);
         e.what(what);

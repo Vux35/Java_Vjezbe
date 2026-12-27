@@ -96,7 +96,7 @@ final class Hearts {
     /** Where these two got to know each other: a real occasion if there was one, else an everyday place. */
     Event meeting(Person p, Person q) {
         Event shared = v.sharedBy(p, q);
-        if (shared != null) return shared;
+        if (shared != null && v.today - shared.day < 240 && r.chance(0.5)) return shared;
         int m = Cal.month(v.today), year = v.year();
         List<String[]> places = new ArrayList<>();
         if (v.has("spring") && year < 1968) places.add(new String[]{"spring", "at the spring, waiting for a bucket to fill"});

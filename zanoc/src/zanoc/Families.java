@@ -379,8 +379,7 @@ final class Families {
             if (!r.chance(want)) continue;
             Person local = r.chance(0.42) ? localBride(m, women) : null;
             if (local != null) {
-                Event met = v.sharedBy(m, local);
-                scheduleWedding(m, local, met != null ? met : v.hearts.meeting(m, local));
+                scheduleWedding(m, local, v.hearts.meeting(m, local));
             } else {
                 int when = year < 1950 ? v.next(11, 9) + r.below(95) : v.today + r.between(20, 250);
                 v.at(when, () -> brideFromOutside(m));
@@ -684,7 +683,7 @@ final class Families {
             Person finder = r.weighted(women, p -> Math.exp(p.trait(Gene.WARM)));
             boolean mill = v.has("mill") && r.chance(0.6);
             Person.Sex sex = r.chance(0.5) ? Person.Sex.M : Person.Sex.F;
-            Person c = v.add(sex == Person.Sex.M ? r.pick("Nahod", "Stojan", "Bogdan") : r.pick("Stojna", "Bogdana", "Nahoda"), sex, "Nahod",
+            Person c = v.add(sex == Person.Sex.M ? r.pick("Najden", "Stojan", "Bogdan") : r.pick("Stojna", "Bogdana", "Najda"), sex, "Nahod",
                     v.today - r.between(2, 40), Genome.stranger(r));
             c.marks.add(Person.Mark.FOUNDLING);
             c.origin = "nobody knows where";
